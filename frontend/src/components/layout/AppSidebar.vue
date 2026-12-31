@@ -10,6 +10,7 @@ import { useHolidays } from '@/composables/useHolidays'
 import { parseDayKey, toDayKey } from '@/lib/time'
 import type { FilterMode } from '@/api/types'
 import { monthRoute } from '@/lib/routes'
+import { backendUrl } from '@/api/backend'
 
 const emit = defineEmits<{ navigate: [] }>()
 const ui = useUiStore()
@@ -143,7 +144,13 @@ function goTo(to: string) {
         severity="secondary"
         @click="ui.toggleTheme()"
       />
-      <a class="api-link" href="/swagger-ui.html" target="_blank" rel="noopener">
+      <a
+        v-tooltip.top="backendUrl"
+        class="api-link"
+        :href="`${backendUrl}/swagger-ui.html`"
+        target="_blank"
+        rel="noopener"
+      >
         <i class="pi pi-code" /> API
       </a>
     </div>

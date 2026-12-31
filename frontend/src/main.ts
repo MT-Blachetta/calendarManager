@@ -28,7 +28,7 @@ const queryClient: QueryClient = new QueryClient({
   }),
 })
 
-createApp(App)
+const app = createApp(App)
   .use(createPinia())
   .use(i18n)
   .use(router)
@@ -43,4 +43,7 @@ createApp(App)
   .use(ConfirmationService)
   .use(VueQueryPlugin, { queryClient })
   .directive('tooltip', Tooltip)
-  .mount('#app')
+
+// Mount after the first navigation, so the start page guard has run before the calendar shell (which loads
+// data) could render.
+router.isReady().then(() => app.mount('#app'))

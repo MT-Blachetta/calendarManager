@@ -56,8 +56,30 @@ export default {
     loadingFailed: 'Loading failed',
     actionFailed: 'Action failed',
     unexpected: 'Unexpected error',
-    backendUnreachable: 'The backend is not reachable. Is it running?',
+    backendUnreachable: 'The backend at {url} is not reachable. Is it running? The address can be changed under Settings › Backend.',
     requestFailed: 'Request failed ({status})',
+  },
+  backend: {
+    host: 'IP address or host name',
+    hostHelp: 'For example 192.168.1.20 or calendar.local. For HTTPS, enter a URL starting with https://.',
+    port: 'Port',
+    test: 'Test connection',
+    saveAnyway: 'Save anyway',
+    current: 'Current address',
+    saved: 'Backend address saved',
+    invalidHost: 'Enter a host name or an IP address, for example 192.168.1.20.',
+    invalidPort: 'Enter a port between 1 and 65535.',
+    ok: 'Connected to {url}.',
+    unreachable:
+      'No answer from {url}. Check the address, that the backend is running, and that it accepts requests from {origin} (CORS).',
+    unexpected: '{url} answers, but not like the calendarManager API.',
+  },
+  setup: {
+    title: 'Connect to the backend',
+    intro:
+      'calendarManager keeps its calendars on a server, the REST API backend. Enter where it runs. You can change the address later under Settings › Backend.',
+    connect: 'Connect',
+    storageNote: 'The address is stored in this browser only (local storage).',
   },
   time: {
     minutes: '{m} min',
@@ -292,6 +314,8 @@ export default {
   settings: {
     title: 'Settings',
     subtitle: 'Saved in this browser',
+    backend: 'Backend',
+    backendHint: 'Address of the REST API that stores the calendar data. After a change, all data is loaded from the new backend.',
     language: 'Language',
     languageHint: 'Language of menus, dates and messages.',
     appearance: 'Appearance',

@@ -139,6 +139,16 @@ The **right panel**:
 
 The **Settings** page (sidebar → Settings) groups everything that is stored in the browser (`localStorage`):
 
+- **Backend**: IP address (or host name) and port of the REST API.
+  - Until an address is stored, every URL leads to a **start page** (`/setup`, shown without the sidebar) that asks
+    for it. Empty fields mean `localhost` and `8080` (shown as placeholders). The start page has its own language
+    switch.
+  - *Connect* / *Save* first tests the connection (`GET /api/views`). If there is no answer, a warning names the
+    likely causes (address, backend not running, CORS) and *Save anyway* stores the address regardless.
+  - The host field also accepts `host:port` or a pasted URL; `https://…` selects HTTPS.
+  - After a change, all cached data is dropped and reloaded from the new backend, and the remembered view and
+    month-view selection are reset (their ids belong to the old backend). The sidebar's *API* link opens the
+    Swagger UI of the configured backend.
 - **Language**: English (default) or Deutsch.
   - The switch applies immediately, without reloading the page.
   - Menus, dates (*Monday, 19 October 2026* / *Montag, 19. Oktober 2026*), durations and plurals follow it, as

@@ -5,7 +5,7 @@ Vue 3 + TypeScript single-page app. See the [root README](../README.md) for setu
 
 ```
 src/
-├── api/          openapi-fetch client, generated schema.d.ts, Vue Query composables (queries.ts)
+├── api/          openapi-fetch client, backend address (backend.ts), generated schema.d.ts, Vue Query composables
 ├── components/
 │   ├── day/      DayGrid (time axis, hierarchical header, columns, hover band) and DayEventCard
 │   ├── event/    EventFormDialog, EventDetailsDrawer ("At the same time")
@@ -14,7 +14,7 @@ src/
 │   ├── tag/, common/, layout/
 ├── composables/  useCatalog (tags/categories/views lookups)
 ├── lib/          time axis, event lane layout, header builder (pure, unit-tested in __tests__)
-├── pages/        Day, Events, Categories, Tags, Views
+├── pages/        Day, Month, Events, Categories, Tags, Views, Settings, Setup (start page: backend address)
 ├── stores/       Pinia: UI preferences, event editor state
 └── theme.ts      PrimeVue Aura preset (indigo / slate)
 ```

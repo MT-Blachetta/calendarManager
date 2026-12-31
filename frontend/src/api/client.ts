@@ -1,6 +1,8 @@
-import createClient from 'openapi-fetch'
+import createClient, { type Client } from 'openapi-fetch'
 import type { paths } from './schema'
+import { backendUrl } from './backend'
 import { currentLocale, t } from '@/i18n'
+import { DEFAULT_BACKEND, toBaseUrl } from '@/lib/backend'
 
 /** RFC 9457 problem details as returned by the backend. */
 export interface Problem {
@@ -28,15 +30,33 @@ export class ApiError extends Error {
   }
 }
 
-/** Typed API client; requests go to /api on the same origin (Vite proxies to the backend in dev). */
-export const api = createClient<paths>({ baseUrl: '' })
+function createApiClient(baseUrl: string): Client<paths> {
+  const client = createClient<paths>({ baseUrl })
+  // The backend localizes error messages (problem details) by Accept-Language.
+  client.use({
+    onRequest({ request }) {
+      request.headers.set('Accept-Language', currentLocale())
+      return request
+    },
+  })
+  return client
+}
 
-// The backend localizes error messages (problem details) by Accept-Language.
-api.use({
-  onRequest({ request }) {
-    request.headers.set('Accept-Language', currentLocale())
-    return request
-  },
+let current: { baseUrl: string; client: Client<paths> } | undefined
+
+function currentClient(): Client<paths> {
+  const baseUrl = backendUrl.value ?? toBaseUrl(DEFAULT_BACKEND)
+  if (current?.baseUrl !== baseUrl) current = { baseUrl, client: createApiClient(baseUrl) }
+  return current.client
+}
+
+/**
+ * Typed API client. Requests go directly to the backend configured on the start page / in the settings
+ * (cross-origin, so the backend must allow this app's origin via CORS). Changing the address takes effect with
+ * the next request.
+ */
+export const api: Client<paths> = new Proxy({} as Client<paths>, {
+  get: (_target, property) => Reflect.get(currentClient(), property),
 })
 
 /** Unwraps an openapi-fetch result, throwing an {@link ApiError} on non-2xx responses. */
@@ -47,7 +67,8 @@ export async function unwrap<T>(
   try {
     result = await promise
   } catch (cause) {
-    throw new ApiError(0, { detail: t('errors.backendUnreachable') }, { cause })
+    const url = backendUrl.value ?? toBaseUrl(DEFAULT_BACKEND)
+    throw new ApiError(0, { detail: t('errors.backendUnreachable', { url }) }, { cause })
   }
   if (!result.response.ok) {
     throw new ApiError(result.response.status, result.error as Problem | undefined)

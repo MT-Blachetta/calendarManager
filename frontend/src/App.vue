@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useQueryClient } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
 import Drawer from 'primevue/drawer'
 import Toast from 'primevue/toast'
@@ -13,6 +14,7 @@ import EventFormDialog from '@/components/event/EventFormDialog.vue'
 import EventDetailsDrawer from '@/components/event/EventDetailsDrawer.vue'
 import { useUiStore } from '@/stores/ui'
 import { i18n, type Locale } from '@/i18n'
+import { backendUrl } from '@/api/backend'
 
 const PRIME_LOCALES = { en: primeEn, de: primeDe } as Record<Locale, PrimeVueLocaleOptions>
 
@@ -20,6 +22,8 @@ const ui = useUiStore()
 const { t } = useI18n()
 const primevue = usePrimeVue()
 const route = useRoute()
+const router = useRouter()
+const queryClient = useQueryClient()
 
 // Apply the language setting to vue-i18n, PrimeVue components (date pickers, tables, …) and <html lang>.
 // Weeks start on Monday (ISO 8601) in all date pickers, also in English.
@@ -45,10 +49,23 @@ watch(
   () => route.fullPath,
   () => (ui.mobileNavOpen = false),
 )
+
+// Another backend has other data: drop everything cached from the old one and the ids remembered from it.
+// (Also reacts to a change made in another tab.)
+watch(backendUrl, (url, previous) => {
+  if (url === null) {
+    router.replace({ name: 'setup', query: { redirect: route.fullPath } })
+  } else if (previous !== null && url !== previous) {
+    ui.viewId = null
+    ui.monthCategoryId = null
+    queryClient.resetQueries()
+  }
+})
 </script>
 
 <template>
-  <div class="shell">
+  <RouterView v-if="route.meta.standalone" />
+  <div v-else class="shell">
     <AppSidebar v-if="!ui.isMobile" />
     <Drawer
       v-else
@@ -63,8 +80,10 @@ watch(
       <RouterView />
     </main>
   </div>
-  <EventFormDialog />
-  <EventDetailsDrawer />
+  <template v-if="!route.meta.standalone">
+    <EventFormDialog />
+    <EventDetailsDrawer />
+  </template>
   <Toast position="bottom-right" />
   <ConfirmDialog />
 </template>

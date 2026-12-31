@@ -13,6 +13,8 @@ appointments, club schedules and so on.
   least one event in those calendars is highlighted. You can step back and forth through the months.
 - **English and German**: the language is chosen on the *Settings* page (English by default) and saved in the
   browser. Dates, PrimeVue components and the backend's error messages follow it.
+- **Configurable backend**: on first start, the app asks for the IP address (or host name) and port of the REST
+  API backend (default `localhost:8080`) and stores it in the browser. It can be changed under *Settings › Backend*.
 - **Public holidays**: German holidays (nationwide by default, or those of one federal state) appear in the month
   view, the day view title and the mini calendar of the sidebar.
 
@@ -27,7 +29,9 @@ appointments, club schedules and so on.
 ## Architecture
 
 ```
- Browser ── :5173 (Vite dev server, proxies /api) ──┐
+ Browser ── loads the app from :5173 (Vite dev server)
+    │
+    └── calls the REST API directly (CORS) at the address set on the start page / Settings › Backend
                                                     ▼
              Spring Boot backend (runs natively on the host, :8080)
                                                     │ JDBC  127.0.0.1:15432
@@ -80,6 +84,15 @@ npm ci
 npm run dev
 ```
 
+On first opening, the frontend shows a start page asking for the backend's IP address and port. Leave the fields
+empty for `localhost:8080`, or enter the address of the machine the backend runs on. *Connect* checks the
+connection and stores the address in the browser; it can be changed later under *Settings › Backend*.
+
+The browser calls the backend directly, so the backend must allow the frontend's origin (CORS). By default it allows
+`http://localhost:5173`, `http://127.0.0.1:5173` and the same for `vite preview` on port 4173. If you open the
+frontend under another address (e.g. `http://192.168.1.20:5173` from another device), add it to
+`CALENDAR_MANAGER_CORS_ALLOWED_ORIGINS`.
+
 The **`demo` profile** seeds an empty database with sample data:
 
 - A category tree: Entertainment › TV Program › Das Erste / ZDF / Sport1; Entertainment › Cinema; Health ›
@@ -97,7 +110,8 @@ If the database container is not running, the backend stops at startup with a co
 | `CM_DB_PORT` | `15432` | docker compose (host port), backend |
 | `CM_DB_NAME` / `CM_DB_USER` / `CM_DB_PASSWORD` | `calendar_manager` / `calendar` / `calendar` | both |
 | `SERVER_PORT` | `8080` | backend |
-| `CM_BACKEND_URL` | `http://localhost:8080` | Vite dev proxy, `npm run gen:api` |
+| `CALENDAR_MANAGER_CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` | backend (origins of the web frontend, comma-separated) |
+| `CM_BACKEND_URL` | `http://localhost:8080` | `npm run gen:api` |
 
 ## Development
 
@@ -118,7 +132,7 @@ database.
 
 ```bash
 cd frontend
-npm run dev          # dev server with /api proxy
+npm run dev          # dev server on :5173 (calls the backend set in the app, see above)
 npm run test:unit    # Vitest (time axis, event layout, header builder, month grid, holidays, locales)
 npm run type-check   # vue-tsc
 npm run lint         # oxlint + eslint
@@ -137,6 +151,7 @@ npm run gen:api      # regenerate src/api/schema.d.ts from the running backend's
 
 | `localStorage` key | Values | Default |
 |---|---|---|
+| `cm.backendUrl` | base URL of the REST API, e.g. `http://192.168.1.20:8080` | not set: the start page asks for it (fields default to `localhost:8080`) |
 | `cm.locale` | `en`, `de` | `en` |
 | `cm.holidayRegion` | `off`, `DE` (nationwide), `DE-BW` … `DE-TH` (federal state) | `DE` |
 | `cm.theme` | `light`, `dark`, `system` | `system` |

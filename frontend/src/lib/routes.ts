@@ -5,3 +5,8 @@ export function monthRoute(month: string, categoryId: number | null | undefined,
   if (day) query.day = day
   return { name: 'month' as const, params: { month }, query }
 }
+
+/** Target after the start page: the page originally requested (`?redirect=`), or the day view. */
+export function afterSetupTarget(redirect: unknown): string {
+  return typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/day'
+}

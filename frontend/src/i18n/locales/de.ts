@@ -55,8 +55,31 @@ const de: MessageSchema = {
     loadingFailed: 'Laden fehlgeschlagen',
     actionFailed: 'Aktion fehlgeschlagen',
     unexpected: 'Unerwarteter Fehler',
-    backendUnreachable: 'Das Backend ist nicht erreichbar. Läuft es?',
+    backendUnreachable:
+      'Das Backend unter {url} ist nicht erreichbar. Läuft es? Die Adresse lässt sich unter Einstellungen › Backend ändern.',
     requestFailed: 'Anfrage fehlgeschlagen ({status})',
+  },
+  backend: {
+    host: 'IP-Adresse oder Hostname',
+    hostHelp: 'Zum Beispiel 192.168.1.20 oder kalender.local. Für HTTPS eine URL mit https:// eingeben.',
+    port: 'Port',
+    test: 'Verbindung testen',
+    saveAnyway: 'Trotzdem speichern',
+    current: 'Aktuelle Adresse',
+    saved: 'Backend-Adresse gespeichert',
+    invalidHost: 'Bitte einen Hostnamen oder eine IP-Adresse eingeben, zum Beispiel 192.168.1.20.',
+    invalidPort: 'Bitte einen Port zwischen 1 und 65535 eingeben.',
+    ok: 'Verbunden mit {url}.',
+    unreachable:
+      'Keine Antwort von {url}. Bitte prüfen Sie die Adresse, ob das Backend läuft und ob es Anfragen von {origin} zulässt (CORS).',
+    unexpected: '{url} antwortet, aber nicht wie die calendarManager-API.',
+  },
+  setup: {
+    title: 'Mit dem Backend verbinden',
+    intro:
+      'calendarManager speichert die Kalender auf einem Server, dem REST-API-Backend. Geben Sie an, wo es läuft. Die Adresse können Sie später unter Einstellungen › Backend ändern.',
+    connect: 'Verbinden',
+    storageNote: 'Die Adresse wird nur in diesem Browser gespeichert (Local Storage).',
   },
   time: {
     minutes: '{m} Min.',
@@ -292,6 +315,9 @@ const de: MessageSchema = {
   settings: {
     title: 'Einstellungen',
     subtitle: 'In diesem Browser gespeichert',
+    backend: 'Backend',
+    backendHint:
+      'Adresse der REST-API, die die Kalenderdaten speichert. Nach einer Änderung werden alle Daten vom neuen Backend geladen.',
     language: 'Sprache',
     languageHint: 'Sprache von Menüs, Datumsangaben und Meldungen.',
     appearance: 'Darstellung',

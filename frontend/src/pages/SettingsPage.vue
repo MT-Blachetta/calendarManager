@@ -6,6 +6,8 @@ import Button from 'primevue/button'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
 import NavToggle from '@/components/layout/NavToggle.vue'
+import BackendForm from '@/components/settings/BackendForm.vue'
+import { backendAddress, backendUrl } from '@/api/backend'
 import { useUiStore, type Density, type Theme } from '@/stores/ui'
 import { useHolidays } from '@/composables/useHolidays'
 import { GERMAN_STATES, type HolidayRegion } from '@/lib/holidays'
@@ -56,6 +58,10 @@ const upcoming = computed(() => {
   }))
 })
 
+function backendSaved() {
+  notify('success', t('backend.saved'), backendUrl.value ?? undefined)
+}
+
 function reset() {
   ui.resetSettings()
   notify('success', t('settings.resetDone'))
@@ -71,6 +77,27 @@ function reset() {
     </header>
     <div class="page-body">
       <div class="settings">
+        <section id="backend" class="card section" aria-labelledby="set-backend">
+          <div class="section-text">
+            <h2 id="set-backend"><i class="pi pi-server" />{{ t('settings.backend') }}</h2>
+            <p class="muted">{{ t('settings.backendHint') }}</p>
+            <p class="current">
+              <span class="muted">{{ t('backend.current') }}</span>
+              <code>{{ backendUrl }}</code>
+            </p>
+          </div>
+          <div class="section-controls">
+            <BackendForm
+              :key="backendUrl ?? ''"
+              :initial="backendAddress"
+              :submit-label="t('common.save')"
+              submit-icon="pi pi-check"
+              id-prefix="set-backend"
+              @saved="backendSaved"
+            />
+          </div>
+        </section>
+
         <section class="card section" aria-labelledby="set-language">
           <div class="section-text">
             <h2 id="set-language"><i class="pi pi-language" />{{ t('settings.language') }}</h2>
@@ -197,6 +224,18 @@ function reset() {
 .section-text p {
   margin: 6px 0 0;
   font-size: 13px;
+}
+
+.section-text .current {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+}
+
+.section-text .current code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
 }
 
 .section-controls {
